@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恋愛経験人数診断</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#f9e4ec;
+    color:#5a2030;
+    font-family:'Noto Serif JP',serif;
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .bg-particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+  .particle{position:absolute;width:2px;height:2px;background:#c8506a;border-radius:50%;animation:float linear infinite;opacity:0;}
+  @keyframes float{
+    0%{transform:translateY(100vh) translateX(0);opacity:0;}
+    10%{opacity:.6;}
+    90%{opacity:.3;}
+    100%{transform:translateY(-10vh) translateX(30px);opacity:0;}
+  }
+  .container{
+    position:relative;z-index:1;
+    width:min(420px,94vw);
+    text-align:center;
+    padding:20px;
+  }
+
+  /* TITLE SCREEN */
+  #screen-title{animation:fadeIn .8s ease;}
+  .crown{font-size:3rem;margin-bottom:8px;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}
+  }
+  h1{
+    font-size:1.5rem;font-weight:700;
+    background:linear-gradient(135deg,#e8a0b0,#c8506a,#8b2040);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:.1em;line-height:1.6;margin-bottom:12px;
+  }
+  .subtitle{font-size:.82rem;color:#a08090;letter-spacing:.08em;margin-bottom:28px;line-height:1.8;}
+  .btn-start{
+    background:linear-gradient(135deg,#c8506a,#8b2040);
+    color:#fff;border:none;border-radius:50px;
+    padding:14px 48px;font-size:1rem;font-family:inherit;
+    cursor:pointer;letter-spacing:.12em;
+    box-shadow:0 0 24px rgba(200,80,106,.45);
+    transition:transform .2s,box-shadow .2s;
+  }
+  .btn-start:hover{transform:scale(1.05);box-shadow:0 0 36px rgba(200,80,106,.65);}
+
+  /* QUESTION SCREEN */
+  #screen-question{display:none;animation:fadeIn .6s ease;}
+  .q-label{font-size:.75rem;color:#c8506a;letter-spacing:.15em;margin-bottom:10px;}
+  .q-title{font-size:1.15rem;line-height:1.7;margin-bottom:22px;color:#f5dde6;}
+  .choices{display:flex;flex-direction:column;gap:10px;}
+  .choice{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(200,80,106,.25);
+    border-radius:12px;padding:14px 18px;
+    font-family:inherit;font-size:.92rem;color:#f0e6d3;
+    cursor:pointer;text-align:left;
+    transition:background .2s,border-color .2s,transform .15s;
+    letter-spacing:.04em;
+  }
+  .choice:hover{background:rgba(200,80,106,.18);border-color:#c8506a;transform:translateX(4px);}
+  .choice .num{color:#c8506a;font-weight:700;margin-right:10px;}
+
+  /* RESULT SCREEN */
+  #screen-result{display:none;animation:fadeIn .7s ease;}
+  .result-icon{font-size:3.5rem;margin-bottom:12px;animation:bounceIn .6s ease;}
+  @keyframes bounceIn{0%{transform:scale(0);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
+  .result-rank{
+    font-size:.72rem;letter-spacing:.2em;color:#c8506a;margin-bottom:6px;
+  }
+  .result-title{
+    font-size:1.6rem;font-weight:700;
+    background:linear-gradient(135deg,#f5c6d0,#e8607a);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    margin-bottom:16px;line-height:1.5;
+  }
+  .result-msg{
+    font-size:.88rem;color:#d4b8c4;line-height:1.9;
+    background:rgba(200,80,106,.08);
+    border:1px solid rgba(200,80,106,.2);
+    border-radius:12px;padding:16px 18px;margin-bottom:22px;
+  }
+  .result-bar-wrap{margin-bottom:22px;}
+  .result-bar-label{font-size:.72rem;color:#a08090;margin-bottom:6px;text-align:left;}
+  .result-bar-bg{background:rgba(255,255,255,.06);border-radius:99px;height:8px;overflow:hidden;}
+  .result-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#8b2040,#e8607a);width:0;transition:width 1.2s ease;}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .btn-share{
+    background:linear-gradient(135deg,#c8506a,#8b2040);
+    color:#fff;border:none;border-radius:50px;
+    padding:12px 28px;font-size:.88rem;font-family:inherit;
+    cursor:pointer;letter-spacing:.1em;
+    box-shadow:0 0 18px rgba(200,80,106,.4);
+    transition:transform .2s;
+  }
+  .btn-share:hover{transform:scale(1.05);}
+  .btn-retry{
+    background:transparent;color:#c8506a;
+    border:1px solid #c8506a;border-radius:50px;
+    padding:12px 28px;font-size:.88rem;font-family:inherit;
+    cursor:pointer;letter-spacing:.1em;
+    transition:background .2s;
+  }
+  .btn-retry:hover{background:rgba(200,80,106,.12);}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  .divider{width:60px;height:1px;background:linear-gradient(90deg,transparent,#c8506a,transparent);margin:0 auto 20px;}
+</style>
+</head>
+<body>
+<div class="bg-particles" id="particles"></div>
+<div class="container">
+
+  <!-- TITLE -->
+  <div id="screen-title">
+    <div class="crown">🥀</div>
+    <h1>いままで付き合った<br>異性は何人？</h1>
+    <div class="divider"></div>
+    <p class="subtitle">あなたの恋愛遍歴、正直に答えてみて。<br>どんな称号があなたを待っているかも…</p>
+    <button class="btn-start" onclick="showQuestion()">診断スタート ❯</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div id="screen-question">
+    <div class="q-label">Q U E S T I O N</div>
+    <p class="q-title">これまで真剣に<br>付き合った異性の人数は？</p>
+    <div class="divider"></div>
+    <div class="choices">
+      <button class="choice" onclick="showResult(0)"><span class="num">①</span>0人　（まだ誰とも…）</button>
+      <button class="choice" onclick="showResult(1)"><span class="num">②</span>1〜2人</button>
+      <button class="choice" onclick="showResult(2)"><span class="num">③</span>3〜5人</button>
+      <button class="choice" onclick="showResult(3)"><span class="num">④</span>6〜10人</button>
+      <button class="choice" onclick="showResult(4)"><span class="num">⑤</span>11〜20人</button>
+      <button class="choice" onclick="showResult(5)"><span class="num">⑥</span>20人以上</button>
+      <button class="choice" onclick="showResult(6)"><span class="num">⑦</span>50人以上</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result">
+    <div class="result-icon" id="r-icon"></div>
+    <div class="result-rank" id="r-rank"></div>
+    <div class="result-title" id="r-title"></div>
+    <div class="divider"></div>
+    <div class="result-msg" id="r-msg"></div>
+    <div class="result-bar-wrap">
+      <div class="result-bar-label">経験値レベル</div>
+      <div class="result-bar-bg"><div class="result-bar-fill" id="r-bar"></div></div>
+    </div>
+    <div class="btns">
+      <button class="btn-share" onclick="shareResult()">📤 シェアする</button>
+      <button class="btn-retry" onclick="retry()">もう一度</button>
+    </div>
+  </div>
+
+</div>
+<script>
+const results = [
+  {
+    icon:"🌸",rank:"純白の称号",title:"未踏の聖域",
+    msg:"誰にも触れられていないあなたの心は、まだ鍵がかかったまま。\nその扉を開ける人は、きっと特別な誰かだけ。\n純粋さが、最大の魅力かもしれない。",bar:8
+  },
+  {
+    icon:"🕯️",rank:"誠実な恋人",title:"一途な炎",
+    msg:"深く、丁寧に愛する人。\n数より質を選ぶあなたは、相手にとって忘れられない存在になるはず。\n燃え上がるより、静かに灯り続ける炎のように。",bar:22
+  },
+  {
+    icon:"🌹",rank:"恋愛上級者",title:"華麗なる経験者",
+    msg:"傷ついて、学んで、また愛した。\nその経験があなたをより深く、より魅力的にしている。\n恋の甘さも苦さも知る、大人の色香が漂う。",bar:42
+  },
+  {
+    icon:"🔥",rank:"情熱の使者",title:"燃え尽き知らずの恋人",
+    msg:"愛することに貪欲なあなた。\n出会うたびに全力で向き合ってきた証拠。\nその情熱は、誰かの心に深く刻まれているはず。",bar:62
+  },
+  {
+    icon:"💋",rank:"恋のエキスパート",title:"魅惑のハーツコレクター",
+    msg:"あなたの周りには、いつも誰かの視線がある。\n愛され、愛して、また新しい扉を叩く。\nその引力はもはや天性の才能。手に入れた心の数だけ、あなたは輝く。",bar:78
+  },
+  {
+    icon:"👑",rank:"伝説級の色気",title:"ラブ・レジェンド",
+    msg:"もはや恋愛はライフスタイル。\n数え切れないほどの出会いと別れを超えて、\nあなたにしか語れない物語がある。\n噂されるのは、それだけの理由があるから。",bar:91
+  },
+  {
+    icon:"🌙",rank:"神話級の存在",title:"禁断の魔性",
+    msg:"50人以上…もはや人間の領域を超えている。\nあなたに恋した人々は、今もあなたのことを夢に見ているに違いない。\n触れるだけで溶けてしまう、そんな危険な魅力の持ち主。",bar:100
+  }
+];
+
+let currentResult = null;
+
+function showQuestion(){
+  document.getElementById('screen-title').style.display='none';
+  const q=document.getElementById('screen-question');
+  q.style.display='block';q.style.animation='fadeIn .6s ease';
+}
+
+function showResult(i){
+  document.getElementById('screen-question').style.display='none';
+  const r=document.getElementById('screen-result');
+  r.style.display='block';r.style.animation='fadeIn .7s ease';
+  const d=results[i];currentResult=d;
+  document.getElementById('r-icon').textContent=d.icon;
+  document.getElementById('r-rank').textContent=d.rank;
+  document.getElementById('r-title').textContent=d.title;
+  document.getElementById('r-msg').textContent=d.msg;
+  setTimeout(()=>{document.getElementById('r-bar').style.width=d.bar+'%';},200);
+}
+
+function retry(){
+  document.getElementById('screen-result').style.display='none';
+  document.getElementById('screen-question').style.display='none';
+  const t=document.getElementById('screen-title');
+  t.style.display='block';t.style.animation='fadeIn .6s ease';
+}
+
+function shareResult(){
+  if(!currentResult)return;
+  const text=`💋 恋愛経験人数診断の結果\n\n称号：${currentResult.rank}\n「${currentResult.title}」\n\nあなたは何人？ぜひやってみて！\n#恋愛診断 #経験人数`;
+  if(navigator.share){
+    navigator.share({title:'恋愛経験人数診断',text}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(()=>alert('クリップボードにコピーしました！\nSNSに貼り付けてシェアしてね 💋'));
+  }
+}
+
+// particles
+const pc=document.getElementById('particles');
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.cssText=`left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s;width:${1+Math.random()*3}px;height:${1+Math.random()*3}px;`;
+  pc.appendChild(p);
+}
+</script>
+</body>
+</html>
